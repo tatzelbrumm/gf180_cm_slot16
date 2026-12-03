@@ -1,67 +1,102 @@
-# gf180_cm_slot16: Chipalooza #3 delivery repository for slot 16 (PRELIMINARY)
+# gf180_cm_slot16: Chipalooza #3 delivery package for slot 16
 
-Excerpt of `tatzelbrumm/gf180_cm_ip__single2diff2single` and `tatzelbrumm/gf180mcu_ocd_chipalooza` (branch `custom_padframe`): only what the GF180 harness
-reads for slot 16. One branch, `main`. **Status: placeholders.** The slot layout has the 63 pins of `slot16_wrapper` and two art cells, and no
-circuit. The two custom pads are copies of PDK digital pads whose new core-side pins are not connected inside the pad.
+Built in `tatzelbrumm/gf180_cm_ip__single2diff2single`, branch `claude/h-harness`, folder `handoff/gf180_cm_slot16/`,
+by `scripts/harness/build_handoff.py` (session `h-harness` of the gf180mcuD migration). It has the layout of the
+delivery repository `tatzelbrumm/gf180_cm_slot16` and replaces its content there (the owner pushes).
+
+**State (2026-12-03, `migration` @ `cefd497e`):** slot 16 and two standard 75 x 350 um custom pads.
+`final/gds/slot_16.gds` is `macros/slot_16/layout/slot_16.gds` of the design repository (l2-slot, merged `cefd497e`:
+re-routed for both split pads, Metal3 / Via2 kept off the frame's analog-pin strips, hierarchy after the sheets; no
+`papst_text` / `aloisius_art` art and no Metal4 shield, owner 2026-12-03), byte for byte (md5 `e6867f65`). Pads, both
+the pad part of a split (amplifier blocks inside the slot), both `absorb=0`:
+`gf180mcu_IOPadSingle2Diff` (input, `s16_an[0]`, l2-input-pad `76aaa1ec`), core-edge pins `outn outp vref vbp vcm x y`;
+`gf180mcu_IOPadDiff2Single` (output, `s16_an[1]`, option (c), l2-output-pad `16c69ca0`), core-edge pins
+`en_hvd vfb vabp a vcn2 b vabn`. The slot labels all 14 on Metal2 at slot x 0.12 um, inside the 0.24 um overlap with the
+pads (Tim's pad frame does not strap custom pad pins).
 
 ## What the harness reads
 
-- `final/gds/slot_16.gds`: the slot layout, top cell `slot_16`, 1274.27 x 412.71 um. `scripts/get_project_gds.sh` looks in `final/gds/`, then
-  `gds/`, then anywhere; **more than one `slot_16.gds` / `slot_16.gds.gz` is an error**, so there is exactly one.
-- `pads/<pad>/<pad>.gds.gz` (required), `.lef`, `.spice` (optional): the custom pad cells, the views `scripts/setup_custom.sh` looks for
-  (`final/<view>/`, `<view>/`, `pads/<pad name>/`). `pads/pads.txt` lists, per pad, the `config.txt` pad it replaces and its core-side pins.
+- `final/gds/slot_16.gds`: the slot layout, top cell `slot_16`, 1274.27 x 412.71 um (`scripts/get_project_gds.sh`).
+- `pads/<pad>/<pad>.gds.gz` (required), `.lef`, `.spice`: the custom pad views where `scripts/setup_custom.sh` looks.
+  `pads/pads.txt`: per pad the `config.txt` position, the `absorb` field and the core-side pins.
+- **Needed in the harness:** with two standard 75 um pads, nothing beyond the `config.txt` lines below for Tim's
+  `main` (`fd1c3ba`, 1 Dec): `scripts/setup_custom.sh` finds the pad views in this package by their names. Seen in the
+  harness test builds: `make setup` fails (`scripts/setup.sh` missing in `fd1c3ba`); `make extract-top` needed
+  `locking disable` in Magic in run 7 (not in `fd1c3ba`); whether `lvs-top` takes the pads' spice is being checked.
 
 `config.txt` lines for slot 16:
 
 ```
 s16_source:  https://github.com/tatzelbrumm/gf180_cm_slot16
-s16_an[0]:   gf180_cm_io__asig_in   s16_an_0
-s16_an[1]:   gf180_cm_io__asig_out  s16_an_1
+s16_an[0]:   gf180mcu_IOPadSingle2Diff   s16_an_0
+s16_an[1]:   gf180mcu_IOPadDiff2Single   s16_an_1
 ```
-
-## What the layout contains
-
-`final/gds/slot_16.gds` is a byte copy of the file of the art branch named in the table below. It is the dummy slot (for each of the 63 pins of
-`gds/slot16_wrapper.gds`, a rectangle on the wrapper's pin layer, 2 um deep, with the same label; made by `dummies/slot_16/make_slot16_dummy.py` of the
-harness branch `custom_padframe`) plus two art cells as instances in `slot_16`, no vias, no labels:
-- `aloisius_art` at (70.0, 103.2) um: Metal1 to Metal5 (floating), `PMNDMY` (152/5) over its box, and a grid of 6936 drawn active squares
-  (`COMP` 22/0, 1.1 um on a 2 um pitch) under one `Pplus` (31/0) rectangle: unconnected p+ substrate taps, no device, no contact, no metal connection.
-  No `NDMY`. The grid is there so that the harness fill puts no dummy shape into the box.
-- `papst_text` at (232.0, 187.7) um: Metal5 only, `PMNDMY` over its box and two `NDMY` (111/5) tiles 20.05 um apart. Per the art session, the fill
-  leaves 6 dummy COMP squares in the gap between the tiles.
 
 ## Files and provenance
 
-Byte copies, except `pads/*/*.spice` (one file per pad, cut out of the single source file).
+`PROVENANCE.json` has the same in full (git blob of each source, the checks below as run at build time). The table is
+written by `scripts/harness/make_readme_table.py`.
 
-| file here | source | source path | sha256 (of the file here) |
+<!-- PROVENANCE BEGIN -->
+| file here | sha256 (of the file here) | made from (repository @ commit, path) | how |
 |---|---|---|---|
-| `LICENSE` | `tatzelbrumm/gf180_cm_ip__single2diff2single` @ `e121c2c` | `LICENSE` | `a7fd04ca6fa87a80afd79015999a48e6e5db4966926af0a69182cb8c2d836d9f` |
-| `final/gds/slot_16.gds` | `tatzelbrumm/gf180_cm_ip__single2diff2single` branch `art/aloisius-qsl` @ `bb7579555ccd969f2ec9eecae64f1ee167e6fb70` | `gds/slot_16.gds` (git blob `a17433f89b6fdc7314229e005e98f4ad4aaf14e6`) | `fd2faa82e1756649dea371d83730ab52364ce8569015558f4a7af319d3bbc334` |
-| `pads/gf180_cm_io__asig_in/gf180_cm_io__asig_in.gds.gz` | `tatzelbrumm/gf180mcu_ocd_chipalooza` @ `c66d733` | `custom_pads/gf180_cm_io/gds/gf180_cm_io__asig_in.gds.gz` | `992b7aab8ee86f39c2e48b14b3dff8a3e7345cb118d12658797fa2b85474b602` |
-| `pads/gf180_cm_io__asig_in/gf180_cm_io__asig_in.lef` | `tatzelbrumm/gf180mcu_ocd_chipalooza` @ `c66d733` | `custom_pads/gf180_cm_io/lef/gf180_cm_io__asig_in.lef` | `08a0ec0e86beb382b3df812786b1dcccfe10cfffe560f69678a3e6ead1bb3727` |
-| `pads/gf180_cm_io__asig_in/gf180_cm_io__asig_in.spice` | `tatzelbrumm/gf180mcu_ocd_chipalooza` @ `c66d733` | `custom_pads/gf180_cm_io/spice/gf180_cm_io.spice`, the `.subckt gf180_cm_io__asig_in` block, with the two header comment lines | `2e717c425655f1bac19bcfc38b2712daf3d45265e991556c89ae19113d3dd2e4` |
-| `pads/gf180_cm_io__asig_out/gf180_cm_io__asig_out.gds.gz` | `tatzelbrumm/gf180mcu_ocd_chipalooza` @ `c66d733` | `custom_pads/gf180_cm_io/gds/gf180_cm_io__asig_out.gds.gz` | `65a64a19999ab20c1e19a7ebc2feeb782e1e2c27ca33a9ed42793748d25de85e` |
-| `pads/gf180_cm_io__asig_out/gf180_cm_io__asig_out.lef` | `tatzelbrumm/gf180mcu_ocd_chipalooza` @ `c66d733` | `custom_pads/gf180_cm_io/lef/gf180_cm_io__asig_out.lef` | `efe279e361de4197187b533d9971a5da0f98e42e123f9495ea91db286eabe00f` |
-| `pads/gf180_cm_io__asig_out/gf180_cm_io__asig_out.spice` | `tatzelbrumm/gf180mcu_ocd_chipalooza` @ `c66d733` | `custom_pads/gf180_cm_io/spice/gf180_cm_io.spice`, the `.subckt gf180_cm_io__asig_out` block, with the two header comment lines | `0ad5e5dba15eef02c73408624242d544b5ab1d4fbcca1b5f8f3a5403e54ed1c5` |
+| `final/gds/slot_16.gds` | `40326466bd1322ea26efde5cd017d54da91fafa7101625726f39560f1170a4b9` | `tatzelbrumm/gf180_cm_ip__single2diff2single` @ `1e0d46b`, `macros/slot_16/layout/slot_16.gds` | byte copy |
+| `pads/gf180mcu_IOPadDiff2Single/gf180mcu_IOPadDiff2Single.gds.gz` | `d040f75565ad8b68ec1c714ed76dca566010848d8fb4b9a928fb4ea944cce3ec` | `(no git)` @ ``, `/var/tmp/claude-0/-home-user-gf180-cm-ip--single2diff2single/9375162e-822e-5066-9d01-e88999f3cd03/scratchpad/vlvs/views_both/gds/gf180mcu_IOPadDiff2Single.gds` | gzip -9, mtime 0, no name |
+| `pads/gf180mcu_IOPadDiff2Single/gf180mcu_IOPadDiff2Single.lef` | `fab2c2470c00a730b5a7417a22106bb77f0dc5a4c2a6cca01cf690fe0ea784ed` | `(no git)` @ ``, `/var/tmp/claude-0/-home-user-gf180-cm-ip--single2diff2single/9375162e-822e-5066-9d01-e88999f3cd03/scratchpad/vlvs/views_both/lef/gf180mcu_IOPadDiff2Single.lef` | byte copy |
+| `pads/gf180mcu_IOPadDiff2Single/gf180mcu_IOPadDiff2Single.spice` | `e6c019cbc3dfccde45feadf1b63b3e5cb5ab234651e9fd623d3cb6d127c77410` | `(no git)` @ ``, `/var/tmp/claude-0/-home-user-gf180-cm-ip--single2diff2single/9375162e-822e-5066-9d01-e88999f3cd03/scratchpad/vlvs/views_both/spice/gf180mcu_IOPadDiff2Single.spice` | header comment lines + .subckt gf180mcu_IOPadDiff2Single block |
+| `pads/gf180mcu_IOPadSingle2Diff/gf180mcu_IOPadSingle2Diff.gds.gz` | `d5907ca7982be2d7811159132b622cf79f48b4fa243c0df2b5b8736f036db6a4` | `(no git)` @ ``, `/var/tmp/claude-0/-home-user-gf180-cm-ip--single2diff2single/9375162e-822e-5066-9d01-e88999f3cd03/scratchpad/vlvs/views_both/gds/gf180mcu_IOPadSingle2Diff.gds` | gzip -9, mtime 0, no name |
+| `pads/gf180mcu_IOPadSingle2Diff/gf180mcu_IOPadSingle2Diff.lef` | `325b7f5dcf2f3c2ea5c727848fd8402dd59b780a2a62b385dc67ca6cc5c9a8f5` | `(no git)` @ ``, `/var/tmp/claude-0/-home-user-gf180-cm-ip--single2diff2single/9375162e-822e-5066-9d01-e88999f3cd03/scratchpad/vlvs/views_both/lef/gf180mcu_IOPadSingle2Diff.lef` | byte copy |
+| `pads/gf180mcu_IOPadSingle2Diff/gf180mcu_IOPadSingle2Diff.spice` | `50e179c7596fad9e0db6fbbe13dd939961ffbd0533b3dc5a7a3a4b497c010ff4` | `(no git)` @ ``, `/var/tmp/claude-0/-home-user-gf180-cm-ip--single2diff2single/9375162e-822e-5066-9d01-e88999f3cd03/scratchpad/vlvs/views_both/spice/gf180mcu_IOPadSingle2Diff.spice` | header comment lines + .subckt gf180mcu_IOPadSingle2Diff block |
+| `pads/pads.txt` | `2e6bb6d0f98fd0db5d91626816ba1a8303cc6e2e797a1bec7799e318deb47631` | `(no git)` @ ``, `/var/tmp/claude-0/-home-user-gf180-cm-ip--single2diff2single/9375162e-822e-5066-9d01-e88999f3cd03/scratchpad/vlvs/views_both/verilog/gf180mcu_IOPadDiff2Single.v` | port order of the verilog modules, checked against .spice and .lef |
+<!-- PROVENANCE END -->
 
-## Checked here (2026-11-30)
+`LICENSE` is not made here; the delivery repository keeps its own (identical to `LICENSE` of the design repository,
+`cmp`, 2026-12-01).
 
-- one candidate for `slot_16.gds` under this tree (the harness search); the git blob of the file equals the blob of the art branch's commit;
-- top cell `slot_16`, 1274.27 x 412.71 um; 63 labels, same names and layers as `gds/slot16_wrapper.gds` of the harness, every pin shape overlaps the
-  wrapper's pin shape; the labels are identical (name, layer, position) to those of the pins-only dummy;
-- the file with the two art instances removed equals the pins-only dummy (blob `b147440a6763`) on every layer (XOR 0);
-- cell contents as described above (shape counts per layer read from the file);
-- pad pin order in `pads/pads.txt` = port order of the `.spice` files = pin order along the core edge in the `.lef` files.
+## What is verified for this package (2026-12-03, no harness run yet)
 
-## Not checked
+| Check | Result |
+| --- | --- |
+| slot (`check_slot16.py`, run by `build_handoff.py`) | top cell `slot_16`, 1274.27 x 412.71 um; 63 labels = source; XOR 0 against the source slot; art and shield "absent, not checked" |
+| pad views | Magic round trip XOR 0; no 36/10 boxes; Magic/netgen LVS of each view against its spice (`scripts/harness/view_lvs.sh`, with the PDK standard-cell netlist): Circuits match uniquely and no property errors, both pads |
+| pin names | all 7 input-pad pins and 6 output-pad pins have their `s16_an_<k>_<pin>` label in the slot; the 50 frame pins shared with Tim's 1 Dec wrapper have slot metal under the wrapper's label |
 
-- DRC and fill of this exact file by the maintainer of this repository: the art session reports KLayout-only checks (PDK deck, density and antenna; the
-  fill script) with no rule newly violated against the plain dummy; its report is `art/slot_16_verify_report.md` on the art branch commit above.
-- **Anything with Magic.** New in this file compared with earlier art files: drawn `COMP` and `Pplus` (about 6900 flat squares) in `aloisius_art`. How
-  Magic reads and extracts them (substrate taps without contacts), and whether netgen still finds the pin lists of `slot_16` equivalent with a
-  device-free reference netlist, is unknown.
-- `scripts/setup_custom.sh` on these pads (the script is marked "not yet tested" in the harness, and counts every `s<N>_an` pad type as custom).
-- Anything about a slot circuit (there is none yet).
+Quick harness test build (2026-12-03, Tim's 1 Dec harness, up to `gds-prefill`; `outputs/testbuild_ec6bbe15/RESULTS.md`
+on `sudel_buecher`): pads placed without overlap; slot and pads XOR 0 in the chip; all 13 pad core pins reach slot metal;
+no two pins' nets share metal; the frame's analog-pin Metal3 strips touch no slot Metal3 (the short found with the
+previous slot, `testbuild_912d235b`, is gone). Extraction, LVS and DRC of the chip not run.
 
-Harness runs (branch `custom_padframe` of `tatzelbrumm/gf180mcu_ocd_chipalooza`, not Tim's `main`): logs in its `chipalooza_logs` branch.
+## What was verified with the earlier wide-pad package (harness run 7, 2026-12-02; logs on the fork's `chipalooza_logs`, folder `run-20261202T1054Z`)
+
+| Check | Result |
+| --- | --- |
+| slot against the wrapper the harness makes with these pads (`check_slot16.py`) | 63/63 labels identical; slot metal at every label inside the wrapper's pin rectangle; art cells XOR 0 against the delivered art slot |
+| pads: pin sets | `.spice` = verilog = LEF, both pads; LEF width 155 um = 75 + 20 x 4 |
+| fork's custom pad checks (`wide-custom-pads-cm`) | abutment WIDE 4 + 4, CUSTOM_OK, both; edge check `--pins --absorb 4,4` ok, both |
+| harness flow config to gds-final with this package as `s16_source` | slot_16 placed once at (375.76, 1755.65) um; in the pre-fill and final chip GDS the slot and both pads are flattened XOR 0 against these files on all layers; no fill in the art boxes |
+| pad-frame LVS and chip LVS (`lvs-padframe`, `lvs-top`) | both pads match at cell level (7 symmetries each); top level as in the earlier runs with dummy pads (not slot 16) |
+| pad views | Magic round trip identical; Magic/netgen LVS of each pad view against its spice: Circuits match uniquely |
+| full-chip DRC (`drc-final`, KLayout, with fill) | see the run 7 results (`results/RUN7_RESULTS.md` on `chipalooza_artifacts_run7`) |
+
+## What is not verified
+
+- Slot 16 against its schematic inside the chip LVS (the harness treats the slot wrapper as abstract); the slot's own LVS
+  and DRC are those of the session `l2-slot`.
+- `make setup-custom` as a whole (it exits 1 for every `config.txt`, counting the PDK pad `gf180mcu_ocd_io__asig_5p0`).
+
+## Operating limits for the harness owner
+
+See `docs/OPERATING_LIMITS.md` of the design repository (same branch); the summary:
+
+- **Power sequencing, a hard limit** (owner 2026-12-03: no keepers on the slot's 5 V level shifters): switch on with
+  `enable` = 0, slot `vdd_3v3` before `vdd_5v0`; switch off with `enable` = 0 first, then `vdd_5v0` before `vdd_3v3`.
+  `vdd_3v3` off with `vdd_5v0` on can draw up to 4.1 mA (-40 C), and the slot may come up on
+  (decided text: g2-slot `2ef727b4`, `docs/migration/g2-slot/SUMMARY.md` section 8 and `INTERFACE.md` section 3).
+- Pad ring `DVDD`/`DVSS`: 3.0 to 5.5 V (nominal 5.0 V, may be run at 3.3 V). Pad `VDD`/`VSS`: 3.3 V. Slot: `vdd_5v0`
+  (the ring behind the slot's power gate) for all analog, `vdd_3v3` for logic; digital levels 3.3 V.
+- Pad pins `s16_an[0]`, `s16_an[1]`: keep them within the ring (DVSS - 0.3 V to DVDD + 0.3 V). Driven 0.5 V outside,
+  the output pad draws 0.10 mA (below DVSS) and 4.8 uA (above a 5.5 V ring); 1.0 V outside, 114 mA / 163 mA (typical,
+  27 C, devices of the gutted pad only). With the ring unpowered, a driven pad back-powers `DVDD` through the
+  output PMOS drain diodes.
+- Slot 16 pins: `en_3v3` / `en_3v3_b` 3.3 V logic; the analog bias nets carry gate voltages and 5 uA currents and
+  must not be driven from outside except through `analog_bus2/3` in the external-bias mode.
