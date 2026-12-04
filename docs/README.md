@@ -13,8 +13,9 @@ simulation or a layout check.
 
 - **Describes:** the delivered package on `main` of this repository (`final/gds/slot_16.gds`, md5 `05e0f3ab…`, and
   `pads/`). This branch adds only `docs/`; the package files are those of `main` @ `25f1f51`.
-- **Source:** `tatzelbrumm/gf180_cm_ip__single2diff2single`, branch `claude/d-docs` @ `93d73472`. The PDFs were built
-  there from `6a325556` by `chipalooza3_as_delivered/book/build_book.py`, and each PDF names that commit in its footer.
-  The Markdown files cite paths in that repository; those links do not resolve here.
+- **Source:** `tatzelbrumm/gf180_cm_ip__single2diff2single`, branch `claude/d-docs` @ `d1fd6ab8`. The PDFs were built
+  there from `5aa9cedc` by `chipalooza3_as_delivered/book/build_book.py`, and each PDF names that commit in its footer.
+  Paths of that repository appear in the Markdown as plain names, not links; in the PDFs every link goes to GitHub,
+  pinned to the source commit.
 - **Still in progress:** closing the verification gaps listed in each document under "Limitations" / "Not done". This
   branch is updated with each documentation build.
