@@ -1,0 +1,20 @@
+# Slot 16 documentation: preview
+
+**Status: preview, 4 Dec 2026, before the design review. Not final.** No silicon exists; every number is from
+simulation or a layout check.
+
+| File | What |
+| --- | --- |
+| [`chipalooza3_as_delivered/pdf/slot16_digest_2page.pdf`](chipalooza3_as_delivered/pdf/slot16_digest_2page.pdf) | 2-page summary |
+| [`chipalooza3_as_delivered/pdf/slot16_digest_3page.pdf`](chipalooza3_as_delivered/pdf/slot16_digest_3page.pdf) | 3-page data sheet digest |
+| [`chipalooza3_as_delivered/pdf/slot16_digest_5page.pdf`](chipalooza3_as_delivered/pdf/slot16_digest_5page.pdf) | 5-page data sheet digest |
+| [`chipalooza3_as_delivered/pdf/slot16_datasheet.pdf`](chipalooza3_as_delivered/pdf/slot16_datasheet.pdf) | full data sheet, 11 pages |
+| [`chipalooza3_as_delivered/pdf/slot16_databook.pdf`](chipalooza3_as_delivered/pdf/slot16_databook.pdf) | data book, 77 pages |
+
+- **Describes:** the delivered package on `main` of this repository (`final/gds/slot_16.gds`, md5 `05e0f3ab…`, and
+  `pads/`). This branch adds only `docs/`; the package files are those of `main` @ `25f1f51`.
+- **Source:** `tatzelbrumm/gf180_cm_ip__single2diff2single`, branch `claude/d-docs` @ `93d73472`. The PDFs were built
+  there from `6a325556` by `chipalooza3_as_delivered/book/build_book.py`, and each PDF names that commit in its footer.
+  The Markdown files cite paths in that repository; those links do not resolve here.
+- **Still in progress:** closing the verification gaps listed in each document under "Limitations" / "Not done". This
+  branch is updated with each documentation build.
