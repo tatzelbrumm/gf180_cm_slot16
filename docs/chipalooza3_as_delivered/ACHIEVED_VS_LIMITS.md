@@ -14,9 +14,10 @@ result on the delivered circuit). Row-by-row values are in the data sheets of Pa
 | Deck (SPEC section) | Result used | View | Pass | Known deviation | Fail | Not checked on the delivered circuit |
 |---|---|---|---:|---:|---:|---|
 | Input pad | `pexsplit` (old INL / window definitions) and `design` (current definitions) | extracted / schematic | 76 / 82 | 7 / 1 | 0 | settling, overshoot, CM deviation during the step, enable time, enable glitches (9 rows; results exist only for the earlier 155 µm pad) |
-| Output pad | `design_d2ssys` | schematic | 98 | 1 | 0 | slew, overshoot, settling, THD, enable time and glitches (15 rows; unsplit circuit or a bench outside the deck); every row on extracted layout |
+| Output pad | `design_d2ssys`; representative subset (owner 4 Dec) | schematic; subset schematic + rcx | 98; subset 491 of 492 values | 1; subset 1 (300 pF peaking) | 0 | full corner grid on rcx (the subset covers 62 cases per view, `macros/gf180mcu_IOPadDiff2Single/verification/cace/SUBSET.md`) |
 | Replica bias `pad_ref_rb` | `g2slot` | schematic, ideal 5 µA | 49 | 0 | 0 | extracted layout |
 | Enable control `en_ctrl` | `g2slot` | schematic | 13 + 1 under the provisional limit | 1 | 0 | extracted layout |
+| Slot `slot_16` (deck `macros/slot_16/verification/cace/slot_16.yaml`) | representative subset (owner 4 Dec) | schematic + rcx, DC | 39 cases each | 0 | 0 | full corner grid; start-up and enable transients; reference currents (internal) |
 | Round trip | `designsrc` (2026-12-02) | schematic, **before both splits** | 23 | 0 | 0 | **all rows** on the delivered circuit; the delivered slot's bench gives round-trip gain 0.997001, offset −0.353 mV at typical 3.3 V only (`docs/migration/g2-slot/results/split_d2s/tb_sheets.txt`) |
 
 ## Input pad
@@ -37,9 +38,10 @@ result on the delivered circuit). Row-by-row values are in the data sheets of Pa
 |---|---|---|---|
 | Output offset, mismatch | ±20 mV | −24.222 / +21.148 mV in 30 draws | known deviation (owner 2026-12-03 ~11:45 UTC) |
 | Peaking, 10 to 300 pF | ≤ 4 dB | schematic: 3.039 dB (pass); extracted delivered pad (representative subset): 4.041 dB at 300 pF, no resistive load, ss MOS / ff resistor / 125 °C / 3.0 V; 1.24 dB with 1 kΩ | known deviation (owner 2026-12-04 ~16:20 UTC, "for now"; limit stays 4 dB) |
-| Slew rate, settling, overshoot | ≥ 1 V/µs; ≤ 1 µs; ≤ 15 % | 1.73 V/µs, 0.775 µs, 9.9 % | pass on the **unsplit** circuit; not checked on the delivered split circuit |
-| THD at 10 kHz | ≤ −35 dB | −69.4 dB | pass on the unsplit circuit |
-| Enable time, pad − vref after enable | ≤ 5 µs; ±400 mV | 1.02 to 1.35 µs; −203.5 / +1.6 mV | pass, split circuit, bench outside the deck |
+| Slew rate, settling, overshoot | ≥ 1 V/µs; ≤ 1 µs; ≤ 15 % | rcx: 1.395 V/µs, 0.877 µs, 0.141 % | pass, delivered split circuit, representative subset (owner 4 Dec), schematic + rcx; full grid not run |
+| THD at 10 kHz | ≤ −35 dB | rcx: −56.2 dB worst of 3 cases | pass, representative subset |
+| Enable time, pad − vref after enable | ≤ 5 µs; ±400 mV | rcx: 1.656 µs; −205.3 / +1.78 mV | pass, representative subset |
+| Closest passes on rcx | Zout 1 kHz ≤ 10 Ω; output low at 5 V ≤ 1.364 V | 9.705 Ω; 1.353 V | pass, representative subset |
 | All other rows | | | pass, schematic |
 
 The vref (= vcm) window per supply proposed by `g2-output-pad` (3.0 V: 0.6 to 1.1 V; 5.5 V: 0.7 to 3.5 V) is pending
@@ -55,7 +57,7 @@ replaces 25 / 38 µA). The vcm and vref windows are the coordinator's interface 
 
 | SPEC row | Limit | Result | Status |
 |---|---|---|---|
-| Static current `vdd_3v3` | 240 nA (old, still for `vdd_3v3` ≤ `vdd_5v0`); 2 µA while `vdd_3v3` > `vdd_5v0` | 1158.57 nA at ff, 125 °C with `vdd_3v3` 3.6 V above `vdd_5v0` 3.0 V | pass (provisional limit, owner 4 Dec, "for now"); fails the old 240 nA |
+| Static current `vdd_3v3` | 240 nA (old, still for `vdd_3v3` ≤ `vdd_5v0`); 2 µA while `vdd_3v3` > `vdd_5v0` | 1158.57 nA at ff, 125 °C with `vdd_3v3` 3.6 V above `vdd_5v0` 3.0 V, slot enabled, bandgap selected (en_ctrl case 2: `enable` = 1, refsel = 1) | pass (provisional limit, owner 4 Dec, "for now"); fails the old 240 nA |
 | Static current `vdd_5v0` | 364 nA (PROPOSED) | 4.12 mA with `vdd_3v3` off, `vdd_5v0` on | known deviation: excluded by the power-sequencing rule (owner 2026-12-03 11:35 UTC) |
 | Disable delay | 410 ns | 1.337 to 3.291 ns | pass (an earlier 1.39 µs fail belonged to the superseded `ls_up_fs` shifter) |
 
@@ -76,7 +78,7 @@ section 7 lists each change with its source); the table keeps the older statemen
 | Item | Older statement | Used here |
 |---|---|---|
 | Output pad geometry, slot pins, slot LVS ports | `docs/OPERATING_LIMITS.md` (3 Dec): output pad 155 µm unsplit, 39 ports, output-pad pins `vinp vinn vref iref en_3v3 en_3v3_b` | coordinator's status 4 Dec 12:00: both pads 75 µm and split, 41 ports, 7 core-edge nets |
-| Whole-slot `vdd_5v0` current | `docs/OPERATING_LIMITS.md` §2: 43.48 to 46.04 µA | 184.09 µA after both amplifier blocks moved into the slot (`results/split_d2s/slot_modes_3v3_d2s.txt`) |
+| Whole-slot `vdd_5v0` current | `docs/OPERATING_LIMITS.md` §2: 43.48 to 46.04 µA | 184.09 µA at typical 3.3 V after both amplifier blocks moved into the slot (`results/split_d2s/slot_modes_3v3_d2s.txt`); 145.2 to 269.7 µA over the representative subset on the extracted slot (`macros/slot_16/verification/cace/results/README.md`) |
 | vcm at 3.0 V | 1.082 to 1.102 V (`OPERATING_LIMITS.md`, `LIMIT_CHANGES.md`) | 1.0882 to 1.1071 V (`results/rb_corners_oa.txt`) |
 | "Every device is a 6 V device" | `OPERATING_LIMITS.md` §2 | the slot's glue cells (harness level shifters, standard cells) contain `*_05v0` and `*_03v3` devices; the device-voltage check covers them |
 | Oguey-Aebischer current range | `docs/migration/g2-slot/SUMMARY.md`: 4.334 to 5.907 µA | `results/dist_corners_oa.txt`: 4.099 to 6.035 µA |
