@@ -6,15 +6,15 @@
    "made_from": {
     "blocks": [],
     "slot_src": {
-     "blob_at_commit": "0f3560f391841dabd747b5acae5a690642caae66",
-     "commit": "912c4d919dbad697af803e9b19e0c0af4908e15d",
+     "blob_at_commit": "7344de8a586bd4865573627f386024f933f22548",
+     "commit": "2b830790f7a58d7dcbd37e780bb634303cfba2eb",
      "path": "macros/slot_16/layout/slot_16.gds",
      "repo": "https://github.com/tatzelbrumm/gf180_cm_ip__single2diff2single",
-     "sha256": "6007f91e81fe640ac208b427c581e007dfd382144381d9e548e84792c5ee98e3",
+     "sha256": "7087e3977a30cad05f18518d05bcfd9456a0e89fcd4365ba7b72a3948c413cd6",
      "uncommitted_changes": false
     }
    },
-   "sha256": "6007f91e81fe640ac208b427c581e007dfd382144381d9e548e84792c5ee98e3"
+   "sha256": "7087e3977a30cad05f18518d05bcfd9456a0e89fcd4365ba7b72a3948c413cd6"
   },
   "pads/gf180mcu_IOPadDiff2Single/gf180mcu_IOPadDiff2Single.gds.gz": {
    "how": "gzip -9, mtime 0, no name",
